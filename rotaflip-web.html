@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17120d">
+<meta property="og:title" content="RotaFlip · Macro para Word">
+<meta property="og:description" content="Rota 180° e invierte horizontalmente todas las imágenes de tu documento Word en un solo clic. Gratis.">
+<title>RotaFlip · Macro para Word</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Azeret+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17120d;--card:#221b13;--card2:#2c2318;--ink:#f6efe6;--mut:#a89a88;--ac:#ff7a2f;--ac2:#c94f18;--on:#111;--bd:rgba(255,255,255,.09);--ok:#3ddb87;--bad:#ff6b5e;--gold:#e8b84b;
+/* compat vars for banner system (matches ads-stock index.html) */
+--bg2:#221b13;--bg3:#2c2318;--border:rgba(255,255,255,.09);--accent:#ff7a2f;--accent2:#e8b84b;--fg:#f6efe6;--fg2:#a89a88;--fg3:#6a5a48}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'Instrument Sans',system-ui,sans-serif;overflow-x:hidden;padding-bottom:80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:'Syne',sans-serif;line-height:1.05;letter-spacing:-.03em}
+button,a{font:inherit;cursor:pointer}
+.wrap{max-width:580px;margin:0 auto;padding:0 22px}
+section{padding:64px 0 12px}
+
+/* NAV */
+.top{position:fixed;top:0;left:0;right:0;z-index:90;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(14px);background:rgba(23,18,13,.78)}
+.logo{font:800 18px 'Syne';display:flex;gap:8px;align-items:center}
+.logo-dot{width:11px;height:11px;border-radius:50%;background:var(--ac);box-shadow:0 0 14px var(--ac)}
+.top-cta{font:700 13px 'Instrument Sans';color:var(--on);background:var(--ac);padding:8px 18px;border-radius:99px;text-decoration:none}
+
+/* HERO */
+.hero{padding-top:100px;position:relative;overflow:hidden;text-align:center}
+.glow{position:absolute;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,var(--ac) 0%,transparent 65%);opacity:.22;bottom:-80px;left:50%;margin-left:-230px;filter:blur(28px);animation:fl 8s ease-in-out infinite alternate;pointer-events:none}
+@keyframes fl{to{transform:translate(30px,-40px) scale(1.2)}}
+.eye{font:600 11px 'Azeret Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--ac);display:inline-flex;gap:10px;align-items:center;margin-bottom:16px}
+.eye:before{content:'';width:22px;height:2px;background:var(--ac)}
+.hero h1{font-size:clamp(44px,13vw,70px);font-weight:800;margin:6px 0 18px}
+.hero h1 em{font-style:normal;color:transparent;-webkit-text-stroke:2.5px var(--ac)}
+.lead{color:var(--mut);font-size:17px;margin-bottom:28px;max-width:420px;margin-left:auto;margin-right:auto}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:15px 26px;border-radius:99px;background:var(--ac);color:var(--on);font-weight:700;font-size:16px;box-shadow:0 10px 30px -8px var(--ac);transition:transform .15s;text-decoration:none;border:0}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.95)}
+.btn.g{background:transparent;color:var(--ink);border:1.5px solid var(--bd);box-shadow:none}
+.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.badges span{font-size:12.5px;font-weight:600;padding:6px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card)}
+
+/* DEMO VISUAL */
+.demo-wrap{position:relative;margin:40px auto 0;max-width:480px}
+.demo-box{background:var(--card);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -20px #000a}
+.demo-title-bar{background:#1a130c;padding:10px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd)}
+.d-dot{width:12px;height:12px;border-radius:50%;background:#3c3c3c}
+.d-dot.r{background:#ff5f57}.d-dot.y{background:#febc2e}.d-dot.g{background:#28c840}
+.demo-title-bar span{font:600 12px 'Azeret Mono';color:var(--mut);margin-left:8px}
+.demo-body{padding:24px 20px;display:flex;gap:20px;align-items:center;justify-content:center}
+.img-col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.img-col label{font:600 10px 'Azeret Mono';text-transform:uppercase;letter-spacing:.12em;color:var(--mut)}
+.fake-img{width:100px;height:76px;border-radius:10px;overflow:hidden;position:relative;border:1px solid var(--bd);background:#2a1f14}
+.arrow-col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.arrow-col span{font:600 11px 'Azeret Mono';color:var(--ac);text-align:center;letter-spacing:.08em}
+.macro-btn-demo{background:var(--ac);color:var(--on);border:0;border-radius:8px;font:700 12px 'Instrument Sans';padding:9px 16px;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 16px -4px var(--ac)}
+.macro-btn-demo:hover{transform:scale(1.06)}
+.macro-btn-demo:active{transform:scale(.96)}
+
+/* MARQUEE */
+.mq{overflow:hidden;border-block:1px solid var(--card2);padding:16px 0;margin-top:24px;background:color-mix(in srgb,var(--ac) 7%,transparent)}
+.mq div{display:flex;width:max-content;animation:mq 18s linear infinite;font:800 20px 'Syne',sans-serif;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.mq span{padding-right:26px}.mq span:after{content:'✦';margin-left:26px;color:var(--ac)}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.feat{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px 16px}
+.feat .ic{font-size:28px;margin-bottom:10px;display:block}
+.feat b{font:800 16px 'Syne';display:block;margin-bottom:4px;line-height:1.1}
+.feat small{color:var(--mut);font-size:13px;line-height:1.4;display:block}
+.feat.wide{grid-column:1/-1;background:linear-gradient(135deg,var(--card2),var(--card));border-color:color-mix(in srgb,var(--ac) 35%,transparent)}
+
+/* STEPS */
+.steps-list{display:grid;gap:14px;margin-top:24px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px 18px 18px 68px;position:relative}
+.step:before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;width:36px;height:36px;border-radius:50%;background:var(--ac);color:var(--on);font:800 17px 'Syne';display:grid;place-items:center}
+.step b{display:block;font:700 17px 'Syne';margin-bottom:3px}
+.step span{color:var(--mut);font-size:14.5px}
+.step code{font:600 13px 'Azeret Mono';background:rgba(255,122,47,.13);color:var(--ac);border-radius:5px;padding:1px 7px}
+
+/* CODE */
+.code-card{background:#0d0a07;border:1px solid var(--bd);border-radius:16px;overflow:hidden;margin-top:22px}
+.code-header{background:#1a130c;padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+.code-header span{font:600 11px 'Azeret Mono';color:var(--mut)}
+.copy-btn{background:transparent;border:1px solid var(--bd);border-radius:6px;color:var(--mut);font:600 11px 'Azeret Mono';padding:4px 10px;cursor:pointer;transition:all .2s}
+.copy-btn:hover{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.code-body{padding:18px 20px;overflow-x:auto}
+.code-body pre{font:500 13px/1.7 'Azeret Mono',monospace;color:#d4c8b8;white-space:pre}
+.kw{color:var(--ac)}.cm{color:#6a6050;font-style:italic}.fn{color:var(--gold)}.str{color:var(--ok)}
+
+/* FAQ */
+.faq{display:grid;gap:10px;margin-top:24px}
+.faq-item{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden}
+.faq-item button{width:100%;display:flex;align-items:center;gap:12px;padding:16px;text-align:left;font-weight:700;font-size:15px;background:transparent;border:0;color:var(--ink)}
+.faq-item button em{margin-left:auto;font-style:normal;color:var(--mut);transition:transform .25s}
+.faq-item.open button em{transform:rotate(180deg)}
+.faq-body{max-height:0;overflow:hidden;transition:max-height .4s ease;padding:0 16px}
+.faq-item.open .faq-body{max-height:300px;padding:0 16px 16px}
+.faq-body p{color:var(--mut);font-size:15px;line-height:1.6}
+
+/* ══ BANNERS (100% idéntico al ads-stock index.html) ═══════════════ */
+.apps-band{border-top:1px solid var(--border);padding:4rem 0 5rem;max-width:900px;margin:0 auto}
+.apps-band h2{margin-bottom:.4rem}
+.apps-band .section-sub{color:var(--fg2);font-size:1rem;margin-bottom:2rem}
+.banners-stage{position:relative;overflow:hidden;border-radius:14px;width:100%}
+.banner-pair{display:none;gap:12px;width:100%}
+.banner-pair.visible{display:flex}
+@media(max-width:600px){.banner-pair{flex-direction:column}.banner-card{flex:none;width:100%}}
+.banner-pair.flash-in {animation:flashIn  .4s ease-out forwards}
+.banner-pair.flash-out{animation:flashOut .3s ease-in  forwards}
+.banner-card{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;cursor:pointer;transition:border-color .2s}
+.banner-card:hover{border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+@keyframes flashIn{0%{opacity:0;transform:scale(1.03);filter:brightness(2)}60%{opacity:1;filter:brightness(1.2)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+@keyframes flashOut{0%{opacity:1;filter:brightness(1)}100%{opacity:0;filter:brightness(2)}}
+.banner-img{width:100%;height:60px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:2.5rem}
+.banner-img img{width:100%;height:100%;object-fit:contain;object-position:center}
+.banner-info{padding:14px 16px;flex:1}
+.banner-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem;margin-bottom:4px;color:var(--fg)}
+.banner-desc{font-size:.8rem;color:var(--fg2);line-height:1.4}
+.banner-cta{margin:10px 16px 14px;display:inline-flex;align-items:center;gap:6px;font-family:'Syne',sans-serif;font-size:.78rem;font-weight:700;color:var(--accent2)}
+.banner-dots{display:flex;gap:6px;justify-content:center;margin-top:16px}
+.banner-dot{width:7px;height:7px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s}
+.banner-dot.active{background:var(--accent2)}
+.banners-skeleton{display:flex;gap:16px}
+.skel{flex:0 0 260px;height:220px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+/* ═══════════════════════════════════════════════════════════════════ */
+
+/* FINAL */
+.final{text-align:center;padding:70px 0 20px}
+.final h2{font-size:clamp(34px,10vw,54px)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:90;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%);display:flex;justify-content:center;pointer-events:none}
+.dock .btn{pointer-events:auto;width:100%;max-width:520px;justify-content:center}
+footer{border-top:1px solid var(--border);padding:1.5rem 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:.82rem;color:var(--fg3);max-width:900px;margin:0 auto}
+footer a{color:var(--fg3);text-decoration:none}
+footer a:hover{color:var(--accent2)}
+.divider{border:none;border-top:1px solid var(--border)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="top">
+  <div class="logo"><div class="logo-dot"></div>RotaFlip</div>
+  <a class="top-cta" href="https://github.com/lhamat123/macrorotaflip" target="_blank" rel="noopener">⭐ GitHub</a>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="eye">Macro para Word</div>
+    <h1>Rota. Invierte. <em>Listo.</em></h1>
+    <p class="lead">Una macro VBA que rota 180° e invierte horizontalmente <strong style="color:var(--ink)">todas las imágenes</strong> de tu documento Word en un solo clic.</p>
+    <div class="cta-row">
+      <a class="btn" href="#codigo">📋 Copiar código</a>
+      <a class="btn g" href="https://github.com/lhamat123/macrorotaflip" target="_blank" rel="noopener">⭐ Ver en GitHub</a>
+    </div>
+    <div class="badges">
+      <span>⚡ 1 clic</span>
+      <span>🆓 Gratis</span>
+      <span>🖼️ Todas las imágenes</span>
+      <span>🔒 Sin internet</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="demo-wrap">
+      <div class="demo-box">
+        <div class="demo-title-bar">
+          <div class="d-dot r"></div><div class="d-dot y"></div><div class="d-dot g"></div>
+          <span>documento.docx — Microsoft Word</span>
+        </div>
+        <div class="demo-body">
+          <div class="img-col">
+            <label>Antes</label>
+            <div class="fake-img">
+              <svg viewBox="0 0 100 76" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="76" fill="#2a1f14"/>
+                <polygon points="20,56 50,20 80,56" fill="#ff7a2f" opacity=".7"/>
+                <circle cx="68" cy="28" r="8" fill="#e8b84b" opacity=".8"/>
+                <rect x="10" y="58" width="80" height="8" rx="4" fill="#ff7a2f" opacity=".3"/>
+              </svg>
+            </div>
+          </div>
+          <div class="arrow-col">
+            <span>VBA<br>MACRO</span>
+            <button class="macro-btn-demo" onclick="animarDemo()">▶ Ejecutar</button>
+            <span id="arrow-label" style="font-size:18px;color:var(--ac)">→</span>
+          </div>
+          <div class="img-col">
+            <label>Después</label>
+            <div class="fake-img">
+              <svg viewBox="0 0 100 76" xmlns="http://www.w3.org/2000/svg" id="svgDespues">
+                <rect width="100" height="76" fill="#2a1f14"/>
+                <polygon points="20,56 50,20 80,56" fill="#ff7a2f" opacity=".7"/>
+                <circle cx="68" cy="28" r="8" fill="#e8b84b" opacity=".8"/>
+                <rect x="10" y="58" width="80" height="8" rx="4" fill="#ff7a2f" opacity=".3"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MARQUEE -->
+<div class="mq"><div>
+  <span>Rotar imágenes</span><span>Invertir horizontal</span><span>VBA Word</span><span>Macro gratis</span>
+  <span>Rotar imágenes</span><span>Invertir horizontal</span><span>VBA Word</span><span>Macro gratis</span>
+  <span>Rotar imágenes</span><span>Invertir horizontal</span><span>VBA Word</span><span>Macro gratis</span>
+</div></div>
+
+<!-- FEATURES -->
+<section>
+  <div class="wrap">
+    <div class="eye">¿Qué hace?</div>
+    <h2>Una macro, <em style="font-style:normal;color:var(--ac)">todo resuelto.</em></h2>
+    <p class="lead" style="text-align:left;max-width:100%">Detecta y transforma cada imagen del documento, sin importar su tipo.</p>
+    <div class="feat-grid">
+      <div class="feat"><span class="ic">🔄</span><b>Rota 180°</b><small>Gira completamente la imagen, equivalente a voltearla al revés.</small></div>
+      <div class="feat"><span class="ic">↔️</span><b>Espejo horizontal</b><small>Aplica un flip horizontal sobre cada imagen del documento.</small></div>
+      <div class="feat"><span class="ic">🖼️</span><b>Flotantes e in-line</b><small>Detecta ambos tipos de imagen que Word maneja internamente.</small></div>
+      <div class="feat"><span class="ic">🛡️</span><b>Sin fallos</b><small>Gestión de errores para no detenerse ante objetos no compatibles.</small></div>
+      <div class="feat wide"><span class="ic">📊</span><b>Reporte final</b><small>Al terminar te dice cuántas imágenes procesó, para que siempre sepas qué pasó.</small></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PASOS -->
+<section id="pasos">
+  <div class="wrap">
+    <div class="eye">Instalación</div>
+    <h2>En <em style="font-style:normal;color:var(--ac)">5 pasos</em> la tienes lista.</h2>
+    <div class="steps-list">
+      <div class="step"><b>Activar pestaña Desarrollador</b><span>Archivo → Opciones → Personalizar cinta → activa <code>Desarrollador</code> → Aceptar.</span></div>
+      <div class="step"><b>Abrir el editor VBA</b><span>Haz clic en <code>Visual Basic</code> en la pestaña Desarrollador, o pulsa <code>Alt + F11</code>.</span></div>
+      <div class="step"><b>Insertar módulo nuevo</b><span>En el editor VBA ve a <code>Insertar → Módulo</code> para crear un módulo en blanco.</span></div>
+      <div class="step"><b>Pegar el código</b><span>Copia el código de abajo y pégalo dentro del módulo.</span></div>
+      <div class="step"><b>Ejecutar la macro</b><span>Vuelve a tu documento y pulsa <code>Alt + F8</code> → <code>RotarEInvertirTodasLasImagenes</code> → Ejecutar.</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- CÓDIGO -->
+<section id="codigo">
+  <div class="wrap">
+    <div class="eye">Código fuente</div>
+    <h2>Cópialo y <em style="font-style:normal;color:var(--ac)">pégalo.</em></h2>
+    <div class="code-card">
+      <div class="code-header">
+        <span>VBA — RotaFlip.bas</span>
+        <button class="copy-btn" id="copyBtn" onclick="copiarCodigo()">📋 Copiar</button>
+      </div>
+      <div class="code-body">
+<pre><span class="kw">Sub</span> <span class="fn">RotarEInvertirTodasLasImagenes</span>()
+    <span class="kw">Dim</span> oShape <span class="kw">As</span> Shape
+    <span class="kw">Dim</span> oInline <span class="kw">As</span> InlineShape
+    <span class="kw">Dim</span> oConvertida <span class="kw">As</span> Shape
+    <span class="kw">Dim</span> total <span class="kw">As</span> Integer
+    total = 0
+
+    <span class="cm">' Imágenes flotantes (Shapes) - sin filtro de tipo</span>
+    <span class="kw">For Each</span> oShape <span class="kw">In</span> ActiveDocument.Shapes
+        <span class="kw">On Error Resume Next</span>
+        oShape.Rotation = oShape.Rotation + 180
+        oShape.Flip msoFlipHorizontal
+        <span class="kw">If</span> Err.Number = 0 <span class="kw">Then</span> total = total + 1
+        Err.Clear
+        <span class="kw">On Error GoTo</span> 0
+    <span class="kw">Next</span> oShape
+
+    <span class="cm">' Imágenes en línea (InlineShapes) - sin filtro de tipo</span>
+    <span class="kw">Dim</span> i <span class="kw">As</span> Integer
+    <span class="kw">For</span> i = ActiveDocument.InlineShapes.Count <span class="kw">To</span> 1 <span class="kw">Step</span> -1
+        <span class="kw">On Error Resume Next</span>
+        <span class="kw">Set</span> oConvertida = ActiveDocument.InlineShapes(i).ConvertToShape
+        oConvertida.Rotation = oConvertida.Rotation + 180
+        oConvertida.Flip msoFlipHorizontal
+        <span class="kw">If</span> Err.Number = 0 <span class="kw">Then</span> total = total + 1
+        Err.Clear
+        <span class="kw">On Error GoTo</span> 0
+    <span class="kw">Next</span> i
+
+    MsgBox <span class="str">"Listo. Se procesaron "</span> &amp; total &amp; <span class="str">" imagen(es)."</span>, vbInformation
+
+<span class="kw">End Sub</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- FAQ -->
+<section>
+  <div class="wrap">
+    <div class="eye">Preguntas frecuentes</div>
+    <h2>Dudas <em style="font-style:normal;color:var(--ac)">comunes.</em></h2>
+    <div class="faq">
+      <div class="faq-item">
+        <button onclick="toggleFaq(this)"><span>¿Funciona con imágenes pegadas desde el portapapeles?</span><em>▾</em></button>
+        <div class="faq-body"><p>Sí. Esta versión no filtra por tipo, así que procesa cualquier objeto gráfico, incluyendo los que Word clasifica como OLE u otros tipos distintos a <code>msoPicture</code>.</p></div>
+      </div>
+      <div class="faq-item">
+        <button onclick="toggleFaq(this)"><span>¿Es seguro? ¿Puede dañar mi documento?</span><em>▾</em></button>
+        <div class="faq-body"><p>La macro solo modifica la rotación y el flip de las imágenes. No borra ni altera el texto. Siempre guarda una copia antes de ejecutar cualquier macro.</p></div>
+      </div>
+      <div class="faq-item">
+        <button onclick="toggleFaq(this)"><span>¿Por qué el bucle de InlineShapes va al revés (Step -1)?</span><em>▾</em></button>
+        <div class="faq-body"><p>Cuando se convierte una imagen inline a flotante, la colección se reduce en 1. Recorriendo de mayor a menor índice siempre se apunta al elemento correcto.</p></div>
+      </div>
+      <div class="faq-item">
+        <button onclick="toggleFaq(this)"><span>¿Puedo aplicarla solo a imágenes seleccionadas?</span><em>▾</em></button>
+        <div class="faq-body"><p>Esta versión procesa todas las imágenes. Si necesitas aplicarla solo a la selección, existe una versión alternativa con <code>Selection.ShapeRange</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ══ OTROS PROYECTOS — banners desde ads-stock ══════════════════ -->
+<div class="apps-band" style="padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))">
+  <h2>Otros proyectos</h2>
+  <p class="section-sub">Más herramientas del mismo autor.</p>
+  <div id="banners-wrap">
+    <div class="banners-skeleton">
+      <div class="skel"></div>
+      <div class="skel"></div>
+      <div class="skel"></div>
+    </div>
+  </div>
+  <div class="banner-dots" id="banner-dots"></div>
+</div>
+
+<script>
+(function(){
+  const ADS_URL = 'https://lhamat123.github.io/ads-stock/ads.json';
+  const BASE    = 'https://lhamat123.github.io/ads-stock/';
+  const wrap    = document.getElementById('banners-wrap');
+  const dotsEl  = document.getElementById('banner-dots');
+
+  fetch(ADS_URL)
+    .then(r => r.json())
+    .then(data => {
+      const apps = (data.apps || []).filter(a => a.active && a.ads && a.ads.length);
+      if (!apps.length) { wrap.innerHTML = ''; return; }
+
+      const stage = document.createElement('div');
+      stage.className = 'banners-stage';
+
+      function makeCard(app) {
+        const banner = app.ads.find(a => a.type === 'banner' && a.active) || app.ads[0];
+        const href   = app.website_url || app.download_url || '#';
+        const card   = document.createElement('a');
+        card.className = 'banner-card';
+        card.href = href;
+        if (href !== '#') card.target = '_blank';
+        card.rel = 'noopener';
+
+        const imgBox = document.createElement('div');
+        imgBox.className = 'banner-img';
+        if (banner && banner.image) {
+          const img = document.createElement('img');
+          img.src = BASE + banner.image;
+          img.alt = app.name;
+          img.onerror = () => { imgBox.textContent = '📱'; };
+          imgBox.appendChild(img);
+        } else { imgBox.textContent = '📱'; }
+
+        const info = document.createElement('div');
+        info.className = 'banner-info';
+        info.innerHTML = `<div class="banner-name">${app.name}</div><div class="banner-desc">${app.description}</div>`;
+
+        const cta = document.createElement('div');
+        cta.className = 'banner-cta';
+        cta.textContent = app.download_url ? '⬇ Descargar' : '🌐 Ver proyecto';
+
+        card.appendChild(imgBox);
+        card.appendChild(info);
+        card.appendChild(cta);
+        return card;
+      }
+
+      // Agrupar de 2 en 2
+      const pairs = [];
+      for (let i = 0; i < apps.length; i += 2) {
+        const pair = document.createElement('div');
+        pair.className = 'banner-pair' + (i === 0 ? ' visible' : '');
+        pair.appendChild(makeCard(apps[i]));
+        if (apps[i + 1]) pair.appendChild(makeCard(apps[i + 1]));
+        stage.appendChild(pair);
+        pairs.push(pair);
+
+        const dot = document.createElement('div');
+        dot.className = 'banner-dot' + (i === 0 ? ' active' : '');
+        dot.addEventListener('click', () => goTo(pairs.indexOf(pair)));
+        dotsEl.appendChild(dot);
+      }
+
+      wrap.innerHTML = '';
+      wrap.appendChild(stage);
+
+      let current = 0;
+
+      function goTo(next) {
+        if (next === current) return;
+        const dots = dotsEl.querySelectorAll('.banner-dot');
+        const prev = current;
+        current = next;
+        pairs[prev].classList.add('flash-out');
+        pairs[prev].addEventListener('animationend', () => {
+          pairs[prev].classList.remove('visible', 'flash-out');
+          pairs[current].classList.add('visible', 'flash-in');
+          pairs[current].addEventListener('animationend', () => {
+            pairs[current].classList.remove('flash-in');
+          }, { once: true });
+        }, { once: true });
+        dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      }
+
+      setInterval(() => goTo((current + 1) % pairs.length), 3000);
+    })
+    .catch(() => { wrap.innerHTML = ''; });
+})();
+</script>
+
+<!-- FINAL -->
+<section class="final">
+  <div class="wrap">
+    <div class="eye" style="justify-content:center">¿Listo?</div>
+    <h2>Copia el código<br><em style="font-style:normal;color:var(--ac)">y empieza ya.</em></h2>
+    <p class="lead">Gratis, sin registro, sin internet. Solo VBA puro.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:10px">
+      <a class="btn" href="#codigo">📋 Ir al código</a>
+      <a class="btn g" href="https://github.com/lhamat123/macrorotaflip/releases" target="_blank" rel="noopener">⬇ Releases</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>RotaFlip · Macro VBA para Microsoft Word · Uso libre</span>
+  <span><a href="https://github.com/lhamat123/macrorotaflip" target="_blank">GitHub ↗</a></span>
+</footer>
+
+<div class="dock"><a class="btn" href="#codigo">📋 Copiar código gratis</a></div>
+
+<script>
+function toggleFaq(btn){
+  btn.closest('.faq-item').classList.toggle('open');
+}
+function copiarCodigo(){
+  const codigo = `Sub RotarEInvertirTodasLasImagenes()
+    Dim oShape As Shape
+    Dim oInline As InlineShape
+    Dim oConvertida As Shape
+    Dim total As Integer
+    total = 0
+
+    ' Imágenes flotantes (Shapes) - sin filtro de tipo
+    For Each oShape In ActiveDocument.Shapes
+        On Error Resume Next
+        oShape.Rotation = oShape.Rotation + 180
+        oShape.Flip msoFlipHorizontal
+        If Err.Number = 0 Then total = total + 1
+        Err.Clear
+        On Error GoTo 0
+    Next oShape
+
+    ' Imágenes en línea (InlineShapes) - sin filtro de tipo
+    Dim i As Integer
+    For i = ActiveDocument.InlineShapes.Count To 1 Step -1
+        On Error Resume Next
+        Set oConvertida = ActiveDocument.InlineShapes(i).ConvertToShape
+        oConvertida.Rotation = oConvertida.Rotation + 180
+        oConvertida.Flip msoFlipHorizontal
+        If Err.Number = 0 Then total = total + 1
+        Err.Clear
+        On Error GoTo 0
+    Next i
+
+    MsgBox "Listo. Se procesaron " & total & " imagen(es).", vbInformation
+
+End Sub`;
+  navigator.clipboard.writeText(codigo).then(()=>{
+    const btn=document.getElementById('copyBtn');
+    btn.textContent='✅ Copiado';
+    setTimeout(()=>{btn.textContent='📋 Copiar'},2500);
+  });
+}
+let demoActivo=false;
+function animarDemo(){
+  if(demoActivo)return;
+  demoActivo=true;
+  const svg=document.getElementById('svgDespues');
+  const lbl=document.getElementById('arrow-label');
+  lbl.textContent='⏳';
+  svg.style.transition='transform .6s ease';
+  svg.style.transform='rotate(180deg) scaleX(-1)';
+  setTimeout(()=>{lbl.textContent='✅';demoActivo=false},700);
+}
+</script>
+</body>
+</html>
